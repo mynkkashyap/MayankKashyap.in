@@ -1,0 +1,259 @@
+---
+import { SITE } from '../data/site';
+---
+
+<rx-contact-sheet>
+  <section class="section" id="rx-contact" data-astro-island="RxContactSheet.astro">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Static Dispatch · Zero Backend Needed</span>
+          <h2 class="section-title">Digital <em>℞</em> Contact Sheet</h2>
+        </div>
+        <p class="section-copy">
+          Draft a note in prescription-pad format, copy it directly, or open it pre-filled in your mail client addressed to <strong>{SITE.email}</strong>.
+        </p>
+      </div>
+
+      <div class="rx-grid">
+        <form class="panel rx-form" data-form>
+          <label class="field">
+            <span>Sender Name / Handle</span>
+            <input type="text" data-name placeholder="Dr. / Colleague / Recruiter" required />
+          </label>
+          <label class="field">
+            <span>Topic</span>
+            <select data-topic>
+              <option value="Clinical / Research Collaboration">Clinical / Research Collaboration</option>
+              <option value="Astro / Medical Calculator Project">Astro / Medical Calculator Project</option>
+              <option value="Domain / Web Inquiry">Domain / Web Inquiry</option>
+              <option value="Quick Hello">Quick Hello</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Note</span>
+            <textarea rows="4" data-msg placeholder="Write your message here..."></textarea>
+          </label>
+
+          <div class="rx-actions">
+            <a class="btn btn-primary" data-mailto href={`mailto:${SITE.email}`}>Dispatch via Mail</a>
+            <button type="button" class="btn" data-copy-rx>Copy ℞ Text</button>
+            <button type="button" class="btn" data-open-snap>Snap Card</button>
+          </div>
+        </form>
+
+        <div class="panel rx-pad">
+          <div class="rx-pad-head">
+            <div>
+              <strong>{SITE.name}</strong>
+              <span>{SITE.role} · {SITE.hospital}, {SITE.city}</span>
+            </div>
+            <span class="rx-glyph" aria-hidden="true">℞</span>
+          </div>
+
+          <pre class="rx-preview" data-preview></pre>
+
+          <div class="direct-row">
+            <button type="button" class="pill" data-copy-direct={SITE.email}>{SITE.email}</button>
+            <a class="pill" href={SITE.socials.githubUrl} target="_blank" rel="noopener noreferrer">GH @{SITE.socials.githubHandle}</a>
+            <a class="pill" href={SITE.socials.instagramUrl} target="_blank" rel="noopener noreferrer">IG @{SITE.socials.instagramHandle}</a>
+            <button type="button" class="pill" data-copy-direct={SITE.socials.snapchatId}>Snap: {SITE.socials.snapchatId}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog class="mk-dialog snap-dialog" data-snap-dialog>
+      <div class="snap-box">
+        <span class="eyebrow">Snapchat Direct</span>
+        <h3>@{SITE.socials.snapchatId}</h3>
+        <div class="snap-badge" aria-hidden="true">
+          <span>MK</span>
+        </div>
+        <p class="section-copy">Add <strong>{SITE.socials.snapchatId}</strong> on Snapchat for quick updates and direct pings.</p>
+        <div class="rx-actions">
+          <button type="button" class="btn btn-primary" data-copy-direct={SITE.socials.snapchatId}>Copy Snap ID</button>
+          <button type="button" class="btn" data-snap-close>Close</button>
+        </div>
+      </div>
+    </dialog>
+  </section>
+</rx-contact-sheet>
+
+<style>
+  .rx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .rx-form,
+  .rx-pad {
+    padding: 1.35rem;
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+  .field {
+    display: grid;
+    gap: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    padding: 0.62rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    resize: vertical;
+  }
+  .rx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .rx-pad-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--accent);
+  }
+  .rx-pad-head strong {
+    display: block;
+    font-size: 1.05rem;
+  }
+  .rx-pad-head span {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .rx-glyph {
+    font-family: var(--font-serif);
+    font-size: 2.3rem;
+    line-height: 1;
+    color: var(--accent) !important;
+  }
+  .rx-preview {
+    margin: 0;
+    min-height: 168px;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    border: 1px dashed var(--border-strong);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  .direct-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .snap-dialog {
+    max-width: 390px;
+  }
+  .snap-box {
+    padding: 1.8rem;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.9rem;
+  }
+  .snap-box h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+  }
+  .snap-badge {
+    width: 120px;
+    height: 120px;
+    border-radius: 28px;
+    background: #fffc00;
+    color: #0b0d12;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 2.1rem;
+    border: 4px solid #0b0d12;
+  }
+  @media (max-width: 820px) {
+    .rx-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const EMAIL = 'mynkkashyap@gmail.com';
+
+  class RxContactSheet extends HTMLElement {
+    connectedCallback() {
+      const nameEl = this.querySelector<HTMLInputElement>('[data-name]');
+      const topicEl = this.querySelector<HTMLSelectElement>('[data-topic]');
+      const msgEl = this.querySelector<HTMLTextAreaElement>('[data-msg]');
+      const previewEl = this.querySelector('[data-preview]');
+      const mailEl = this.querySelector<HTMLAnchorElement>('[data-mailto]');
+      const snapDialog = this.querySelector<HTMLDialogElement>('[data-snap-dialog]');
+
+      const buildText = () => {
+        const sender = nameEl?.value.trim() || 'Colleague / Visitor';
+        const topic = topicEl?.value || 'Quick Hello';
+        const msg = msgEl?.value.trim() || 'Let us connect regarding clinical tech / Astro projects.';
+        const date = new Date().toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        });
+        return [
+          `TO: Dr. Mayank Kashyap <${EMAIL}>`,
+          `FROM: ${sender}`,
+          `DATE: ${date}`,
+          `RE: ${topic}`,
+          `────────────────────────`,
+          `℞  ${msg}`,
+          ``,
+          `Sig: Reply at your earliest convenience.`,
+        ].join('\n');
+      };
+
+      const sync = () => {
+        const text = buildText();
+        if (previewEl) previewEl.textContent = text;
+        if (mailEl) {
+          const subject = encodeURIComponent(`[mayankkashyap.in] ${topicEl?.value || 'Hello'}`);
+          const body = encodeURIComponent(text);
+          mailEl.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+        }
+      };
+
+      [nameEl, topicEl, msgEl].forEach((el) => el?.addEventListener('input', sync));
+      this.querySelector('[data-copy-rx]')?.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('mk:copy', { detail: buildText() }));
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-copy-direct]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const val = b.dataset.copyDirect;
+          if (val) document.dispatchEvent(new CustomEvent('mk:copy', { detail: val }));
+        });
+      });
+      this.querySelector('[data-open-snap]')?.addEventListener('click', () => snapDialog?.showModal());
+      this.querySelector('[data-snap-close]')?.addEventListener('click', () => snapDialog?.close());
+      snapDialog?.addEventListener('click', (e) => {
+        if (e.target === snapDialog) snapDialog.close();
+      });
+
+      sync();
+    }
+  }
+
+  if (!customElements.get('rx-contact-sheet')) {
+    customElements.define('rx-contact-sheet', RxContactSheet);
+  }
+</script>
