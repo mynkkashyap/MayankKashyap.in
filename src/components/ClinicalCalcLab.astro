@@ -1,0 +1,565 @@
+---
+---
+
+<clinical-calc-lab>
+  <section class="section" id="lab" data-astro-island="ClinicalCalcLab.astro">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Live Astro Island · Zero Dependencies</span>
+          <h2 class="section-title">Clinical <em>Micro-Calculator</em> Lab</h2>
+        </div>
+        <p class="section-copy">
+          Three standalone calculators showcasing the exact formula-first pattern I ship across Astro medical projects — instant US/SI unit syncing, step-by-step math, and structured thresholds.
+        </p>
+      </div>
+
+      <div class="panel lab-shell">
+        <div class="lab-tabs" role="tablist" aria-label="Clinical calculators">
+          <button type="button" role="tab" class="tab-btn is-active" data-tab="bmi" aria-selected="true">BMI · WHO &amp; Asian</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="curb" aria-selected="false">CURB-65</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="calcium" aria-selected="false">Corrected Calcium</button>
+        </div>
+
+        <!-- TAB 1: BMI -->
+        <div class="tab-panel" data-panel="bmi">
+          <div class="calc-grid">
+            <div class="inputs">
+              <div class="unit-switch">
+                <span>Units</span>
+                <div class="seg">
+                  <button type="button" class="pill is-active" data-bmi-unit="metric">Metric (kg / cm)</button>
+                  <button type="button" class="pill" data-bmi-unit="imperial">US (lb / ft·in)</button>
+                </div>
+              </div>
+
+              <div data-bmi-metric>
+                <label class="field">
+                  <span>Weight (kg)</span>
+                  <input type="number" data-bmi-kg value="70" min="20" max="260" step="0.1" />
+                </label>
+                <label class="field">
+                  <span>Height (cm)</span>
+                  <input type="number" data-bmi-cm value="175" min="100" max="230" step="0.5" />
+                </label>
+              </div>
+
+              <div data-bmi-imperial hidden>
+                <label class="field">
+                  <span>Weight (lb)</span>
+                  <input type="number" data-bmi-lb value="154.3" min="44" max="570" step="0.5" />
+                </label>
+                <div class="two-col">
+                  <label class="field">
+                    <span>Height (ft)</span>
+                    <input type="number" data-bmi-ft value="5" min="3" max="7" step="1" />
+                  </label>
+                  <label class="field">
+                    <span>Height (in)</span>
+                    <input type="number" data-bmi-in value="8.9" min="0" max="11.9" step="0.1" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="result-card">
+              <span class="res-label">Body Mass Index</span>
+              <div class="res-value" data-bmi-val>22.9 <small>kg/m²</small></div>
+              <div class="formula" data-bmi-formula>BMI = 70 / (1.75)² = 22.86 kg/m²</div>
+              <div class="interp-grid">
+                <div><span>WHO Global</span><strong data-bmi-who>Normal (18.5–24.9)</strong></div>
+                <div><span>South Asian</span><strong data-bmi-asian>Normal (18.5–22.9)</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CURB-65 -->
+        <div class="tab-panel" data-panel="curb" hidden>
+          <div class="calc-grid">
+            <div class="inputs">
+              <div class="unit-switch">
+                <span>Urea / BUN unit</span>
+                <div class="seg">
+                  <button type="button" class="pill is-active" data-curb-unit="si">Urea (mmol/L)</button>
+                  <button type="button" class="pill" data-curb-unit="us">BUN (mg/dL)</button>
+                </div>
+              </div>
+
+              <label class="field">
+                <span data-curb-urea-label>Serum Urea (mmol/L) · cutoff &gt; 7.0</span>
+                <input type="number" data-curb-urea value="5.4" min="0.5" max="80" step="0.1" />
+              </label>
+
+              <div class="check-grid">
+                <label class="check"><input type="checkbox" data-curb-c /> <span><strong>C</strong>onfusion (new onset)</span></label>
+                <label class="check"><input type="checkbox" data-curb-r /> <span><strong>R</strong>esp. rate &ge; 30 /min</span></label>
+                <label class="check"><input type="checkbox" data-curb-b /> <span><strong>B</strong>P: SBP &lt; 90 or DBP &le; 60</span></label>
+                <label class="check"><input type="checkbox" data-curb-65 /> <span>Age <strong>&ge; 65</strong> years</span></label>
+              </div>
+            </div>
+
+            <div class="result-card">
+              <span class="res-label">CURB-65 Pneumonia Severity</span>
+              <div class="res-value" data-curb-val>0 <small>/ 5</small></div>
+              <div class="formula" data-curb-formula>C(0) + U(0) + R(0) + B(0) + 65(0) = 0</div>
+              <div class="interp-single">
+                <strong data-curb-tier>Low Risk (Score 0–1)</strong>
+                <span data-curb-plan>Consider outpatient treatment if clinically stable.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: CORRECTED CALCIUM -->
+        <div class="tab-panel" data-panel="calcium" hidden>
+          <div class="calc-grid">
+            <div class="inputs">
+              <div class="unit-switch">
+                <span>Units</span>
+                <div class="seg">
+                  <button type="button" class="pill is-active" data-ca-unit="us">US (mg/dL · g/dL)</button>
+                  <button type="button" class="pill" data-ca-unit="si">SI (mmol/L · g/L)</button>
+                </div>
+              </div>
+
+              <label class="field">
+                <span data-ca-label>Measured Serum Calcium (mg/dL)</span>
+                <input type="number" data-ca-input value="8.2" min="1" max="20" step="0.05" />
+              </label>
+              <label class="field">
+                <span data-alb-label>Serum Albumin (g/dL)</span>
+                <input type="number" data-alb-input value="2.8" min="0.5" max="70" step="0.1" />
+              </label>
+            </div>
+
+            <div class="result-card">
+              <span class="res-label">Payne Albumin-Corrected Calcium</span>
+              <div class="res-value" data-ca-val>9.16 <small>mg/dL</small></div>
+              <div class="formula" data-ca-formula>8.2 + 0.8 × (4.0 − 2.8) = 9.16 mg/dL (2.29 mmol/L)</div>
+              <div class="interp-single">
+                <strong data-ca-tier>Normocalcemic (8.5–10.5 mg/dL)</strong>
+                <span data-ca-note>Corrected value normalizes low raw calcium caused by hypoalbuminemia.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="disclaimer">
+          Educational reference calculators only — verify against institutional protocols and ionized calcium / full clinical assessment at the bedside.
+        </p>
+      </div>
+    </div>
+  </section>
+</clinical-calc-lab>
+
+<style>
+  .lab-shell {
+    padding: clamp(1.1rem, 2.5vw, 1.65rem);
+    display: grid;
+    gap: 1.2rem;
+  }
+  .lab-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.9rem;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 0.48rem 0.9rem;
+    border-radius: 10px;
+  }
+  .tab-btn.is-active,
+  .tab-btn:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .inputs {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .unit-switch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.3rem;
+    margin-bottom: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .field input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.92rem;
+  }
+  .check-grid {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.56rem 0.72rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .check input {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+  }
+  .result-card {
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    display: grid;
+    gap: 0.75rem;
+  }
+  .res-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .res-value {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .res-value small {
+    font-size: 0.42em;
+    color: var(--muted);
+  }
+  .formula {
+    padding: 0.58rem 0.75rem;
+    border-radius: 9px;
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text);
+    overflow-x: auto;
+  }
+  .interp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .interp-grid > div,
+  .interp-single {
+    padding: 0.62rem 0.72rem;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    display: grid;
+    gap: 0.18rem;
+  }
+  .interp-grid span,
+  .interp-single span {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .interp-grid strong,
+  .interp-single strong {
+    font-size: 0.84rem;
+  }
+  .disclaimer {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+  @media (max-width: 780px) {
+    .calc-grid,
+    .interp-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  class ClinicalCalcLab extends HTMLElement {
+    private bmiUnit: 'metric' | 'imperial' = 'metric';
+    private curbUnit: 'si' | 'us' = 'si';
+    private caUnit: 'us' | 'si' = 'us';
+
+    connectedCallback() {
+      // Tab navigation
+      this.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          this.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          this.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => {
+            p.hidden = p.dataset.panel !== target;
+          });
+        });
+      });
+
+      this.bindBmi();
+      this.bindCurb();
+      this.bindCalcium();
+    }
+
+    private bindBmi() {
+      const mBox = this.querySelector<HTMLElement>('[data-bmi-metric]');
+      const iBox = this.querySelector<HTMLElement>('[data-bmi-imperial]');
+      const kgEl = this.querySelector<HTMLInputElement>('[data-bmi-kg]');
+      const cmEl = this.querySelector<HTMLInputElement>('[data-bmi-cm]');
+      const lbEl = this.querySelector<HTMLInputElement>('[data-bmi-lb]');
+      const ftEl = this.querySelector<HTMLInputElement>('[data-bmi-ft]');
+      const inEl = this.querySelector<HTMLInputElement>('[data-bmi-in]');
+      const valEl = this.querySelector('[data-bmi-val]');
+      const fEl = this.querySelector('[data-bmi-formula]');
+      const whoEl = this.querySelector('[data-bmi-who]');
+      const asianEl = this.querySelector('[data-bmi-asian]');
+
+      const calc = () => {
+        let kg = 0;
+        let m = 0;
+        if (this.bmiUnit === 'metric') {
+          kg = Number(kgEl?.value || 0);
+          m = Number(cmEl?.value || 0) / 100;
+        } else {
+          kg = Number(lbEl?.value || 0) * 0.45359237;
+          const totalIn = Number(ftEl?.value || 0) * 12 + Number(inEl?.value || 0);
+          m = totalIn * 0.0254;
+        }
+        if (kg <= 0 || m <= 0) return;
+        const bmi = kg / (m * m);
+        if (valEl) valEl.innerHTML = `${bmi.toFixed(1)} <small>kg/m²</small>`;
+        if (fEl) fEl.textContent = `BMI = ${kg.toFixed(1)} / (${m.toFixed(2)})² = ${bmi.toFixed(2)} kg/m²`;
+
+        const who =
+          bmi < 18.5
+            ? 'Underweight (<18.5)'
+            : bmi < 25
+              ? 'Normal (18.5–24.9)'
+              : bmi < 30
+                ? 'Overweight (25.0–29.9)'
+                : 'Obesity (≥30.0)';
+        const asian =
+          bmi < 18.5
+            ? 'Underweight (<18.5)'
+            : bmi < 23
+              ? 'Normal (18.5–22.9)'
+              : bmi < 25
+                ? 'Overweight (23.0–24.9)'
+                : 'Obesity (≥25.0)';
+        if (whoEl) whoEl.textContent = who;
+        if (asianEl) asianEl.textContent = asian;
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-bmi-unit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = (btn.dataset.bmiUnit as 'metric' | 'imperial') || 'metric';
+          if (next === this.bmiUnit) return;
+          if (next === 'imperial' && kgEl && cmEl && lbEl && ftEl && inEl) {
+            lbEl.value = (Number(kgEl.value) * 2.20462).toFixed(1);
+            const totalIn = Number(cmEl.value) / 2.54;
+            ftEl.value = String(Math.floor(totalIn / 12));
+            inEl.value = (totalIn % 12).toFixed(1);
+          } else if (next === 'metric' && kgEl && cmEl && lbEl && ftEl && inEl) {
+            kgEl.value = (Number(lbEl.value) * 0.453592).toFixed(1);
+            const totalIn = Number(ftEl.value) * 12 + Number(inEl.value);
+            cmEl.value = (totalIn * 2.54).toFixed(1);
+          }
+          this.bmiUnit = next;
+          if (mBox) mBox.hidden = next !== 'metric';
+          if (iBox) iBox.hidden = next !== 'imperial';
+          this.querySelectorAll('[data-bmi-unit]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          calc();
+        });
+      });
+
+      [kgEl, cmEl, lbEl, ftEl, inEl].forEach((el) => el?.addEventListener('input', calc));
+      calc();
+    }
+
+    private bindCurb() {
+      const ureaEl = this.querySelector<HTMLInputElement>('[data-curb-urea]');
+      const ureaLbl = this.querySelector('[data-curb-urea-label]');
+      const cEl = this.querySelector<HTMLInputElement>('[data-curb-c]');
+      const rEl = this.querySelector<HTMLInputElement>('[data-curb-r]');
+      const bEl = this.querySelector<HTMLInputElement>('[data-curb-b]');
+      const aEl = this.querySelector<HTMLInputElement>('[data-curb-65]');
+      const valEl = this.querySelector('[data-curb-val]');
+      const fEl = this.querySelector('[data-curb-formula]');
+      const tierEl = this.querySelector('[data-curb-tier]');
+      const planEl = this.querySelector('[data-curb-plan]');
+
+      const calc = () => {
+        const raw = Number(ureaEl?.value || 0);
+        const u = this.curbUnit === 'si' ? (raw > 7 ? 1 : 0) : raw > 19 ? 1 : 0;
+        const c = cEl?.checked ? 1 : 0;
+        const r = rEl?.checked ? 1 : 0;
+        const b = bEl?.checked ? 1 : 0;
+        const a = aEl?.checked ? 1 : 0;
+        const score = c + u + r + b + a;
+
+        if (valEl) valEl.innerHTML = `${score} <small>/ 5</small>`;
+        if (fEl) fEl.textContent = `C(${c}) + U(${u}) + R(${r}) + B(${b}) + 65(${a}) = ${score}`;
+        if (tierEl && planEl) {
+          if (score <= 1) {
+            tierEl.textContent = `Low Risk (Score ${score})`;
+            planEl.textContent = 'Typically suitable for outpatient therapy if safe socially and clinically.';
+          } else if (score === 2) {
+            tierEl.textContent = 'Moderate Risk (Score 2)';
+            planEl.textContent = 'Consider short inpatient admission or closely supervised outpatient follow-up.';
+          } else {
+            tierEl.textContent = `High Risk (Score ${score})`;
+            planEl.textContent = 'Manage as severe pneumonia; urgent hospital care, assess ICU need for scores 4–5.';
+          }
+        }
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-curb-unit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = (btn.dataset.curbUnit as 'si' | 'us') || 'si';
+          if (next === this.curbUnit || !ureaEl) return;
+          const v = Number(ureaEl.value || 0);
+          ureaEl.value = next === 'us' ? (v * 2.801).toFixed(1) : (v / 2.801).toFixed(1);
+          if (ureaLbl) {
+            ureaLbl.textContent =
+              next === 'si'
+                ? 'Serum Urea (mmol/L) · cutoff > 7.0'
+                : 'Blood Urea Nitrogen — BUN (mg/dL) · cutoff > 19.0';
+          }
+          this.curbUnit = next;
+          this.querySelectorAll('[data-curb-unit]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          calc();
+        });
+      });
+
+      [ureaEl, cEl, rEl, bEl, aEl].forEach((el) => el?.addEventListener('input', calc));
+      calc();
+    }
+
+    private bindCalcium() {
+      const caEl = this.querySelector<HTMLInputElement>('[data-ca-input]');
+      const albEl = this.querySelector<HTMLInputElement>('[data-alb-input]');
+      const caLbl = this.querySelector('[data-ca-label]');
+      const albLbl = this.querySelector('[data-alb-label]');
+      const valEl = this.querySelector('[data-ca-val]');
+      const fEl = this.querySelector('[data-ca-formula]');
+      const tierEl = this.querySelector('[data-ca-tier]');
+      const noteEl = this.querySelector('[data-ca-note]');
+
+      const calc = () => {
+        const ca = Number(caEl?.value || 0);
+        const alb = Number(albEl?.value || 0);
+        if (ca <= 0 || alb <= 0) return;
+
+        let corrMg = 0;
+        let corrMmol = 0;
+        if (this.caUnit === 'us') {
+          corrMg = ca + 0.8 * (4.0 - alb);
+          corrMmol = corrMg / 4.008;
+          if (valEl) valEl.innerHTML = `${corrMg.toFixed(2)} <small>mg/dL</small>`;
+          if (fEl) {
+            fEl.textContent = `${ca.toFixed(2)} + 0.8 × (4.0 − ${alb.toFixed(1)}) = ${corrMg.toFixed(2)} mg/dL (${corrMmol.toFixed(2)} mmol/L)`;
+          }
+        } else {
+          corrMmol = ca + 0.02 * (40 - alb);
+          corrMg = corrMmol * 4.008;
+          if (valEl) valEl.innerHTML = `${corrMmol.toFixed(2)} <small>mmol/L</small>`;
+          if (fEl) {
+            fEl.textContent = `${ca.toFixed(2)} + 0.02 × (40 − ${alb.toFixed(0)}) = ${corrMmol.toFixed(2)} mmol/L (${corrMg.toFixed(2)} mg/dL)`;
+          }
+        }
+
+        if (tierEl && noteEl) {
+          if (corrMg < 8.5) {
+            tierEl.textContent = 'Hypocalcemic (<8.5 mg/dL · <2.12 mmol/L)';
+            noteEl.textContent = 'Consider ECG (QTc check), magnesium status, and ionized calcium.';
+          } else if (corrMg <= 10.5) {
+            tierEl.textContent = 'Normocalcemic (8.5–10.5 mg/dL · 2.12–2.62 mmol/L)';
+            noteEl.textContent = 'Corrected total calcium lies within the standard adult reference window.';
+          } else {
+            tierEl.textContent = 'Hypercalcemic (>10.5 mg/dL · >2.62 mmol/L)';
+            noteEl.textContent = 'Evaluate hydration status, PTH/malignancy differential, and symptoms.';
+          }
+        }
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-ca-unit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = (btn.dataset.caUnit as 'us' | 'si') || 'us';
+          if (next === this.caUnit || !caEl || !albEl) return;
+          if (next === 'si') {
+            caEl.value = (Number(caEl.value) / 4.008).toFixed(2);
+            albEl.value = (Number(albEl.value) * 10).toFixed(0);
+            if (caLbl) caLbl.textContent = 'Measured Serum Calcium (mmol/L)';
+            if (albLbl) albLbl.textContent = 'Serum Albumin (g/L)';
+          } else {
+            caEl.value = (Number(caEl.value) * 4.008).toFixed(2);
+            albEl.value = (Number(albEl.value) / 10).toFixed(1);
+            if (caLbl) caLbl.textContent = 'Measured Serum Calcium (mg/dL)';
+            if (albLbl) albLbl.textContent = 'Serum Albumin (g/dL)';
+          }
+          this.caUnit = next;
+          this.querySelectorAll('[data-ca-unit]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          calc();
+        });
+      });
+
+      [caEl, albEl].forEach((el) => el?.addEventListener('input', calc));
+      calc();
+    }
+  }
+
+  if (!customElements.get('clinical-calc-lab')) {
+    customElements.define('clinical-calc-lab', ClinicalCalcLab);
+  }
+</script>
