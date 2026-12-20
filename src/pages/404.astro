@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title={`404 · Flatline — ${SITE.domain}`}>
+  <section class="section">
+    <div class="container">
+      <div class="panel flatline-card" data-astro-island="404.astro">
+        <span class="eyebrow">Code 404 · Route Not Perfused</span>
+        <h1 class="section-title">No pulse at <em>this path.</em></h1>
+        <svg viewBox="0 0 600 90" class="flatline-svg" aria-hidden="true">
+          <path
+            d="M0 45 H180 L195 16 L210 74 L225 45 H275 L288 30 L300 45 H600"
+            fill="none"
+            stroke="var(--danger)"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <p class="section-copy">
+          The requested page does not exist on <strong>{SITE.domain}</strong>. Let&apos;s restore sinus rhythm back to the home console.
+        </p>
+        <a href="/" class="btn btn-primary">Return to {SITE.domain}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .flatline-card {
+    max-width: 680px;
+    margin: 3rem auto;
+    padding: clamp(2rem, 5vw, 3.2rem);
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .flatline-svg {
+    width: 100%;
+    height: auto;
+    opacity: 0.9;
+  }
+</style>
