@@ -1,0 +1,219 @@
+---
+import { SITE } from '../data/site';
+
+const actions = [
+  { id: 'nav-top', label: 'Go to Top / ECG Hero', group: 'Navigate', type: 'href', value: '/' },
+  { id: 'nav-lab', label: 'Jump to Clinical Micro-Calculator Lab', group: 'Navigate', type: 'href', value: '/#lab' },
+  { id: 'nav-eco', label: 'Jump to Ecosystem Constellation', group: 'Navigate', type: 'href', value: '/#ecosystem' },
+  { id: 'nav-logs', label: 'Jump to Clinical Focus & Build Log', group: 'Navigate', type: 'href', value: '/#logs' },
+  { id: 'nav-rx', label: 'Jump to Digital ℞ Contact Sheet', group: 'Navigate', type: 'href', value: '/#rx-contact' },
+  { id: 'theme-or', label: 'Theme: OR Dark', group: 'Theme', type: 'theme', value: 'or-dark' },
+  { id: 'theme-paper', label: 'Theme: Clinical Paper', group: 'Theme', type: 'theme', value: 'paper' },
+  { id: 'theme-bp', label: 'Theme: Radiograph Blueprint', group: 'Theme', type: 'theme', value: 'blueprint' },
+  { id: 'xray', label: 'Toggle .astro X-Ray Outlines', group: 'View', type: 'xray', value: 'toggle' },
+  { id: 'ecg-sinus', label: 'ECG Rhythm: Sinus 72 BPM', group: 'Telemetry', type: 'ecg', value: 'sinus' },
+  { id: 'ecg-ward', label: 'ECG Rhythm: Ward Call 96 BPM', group: 'Telemetry', type: 'ecg', value: 'ward' },
+  { id: 'ecg-ship', label: 'ECG Rhythm: Ship Mode 118 BPM', group: 'Telemetry', type: 'ecg', value: 'ship' },
+  { id: 'ecg-pause', label: 'ECG Rhythm: Pause Monitor', group: 'Telemetry', type: 'ecg', value: 'pause' },
+  { id: 'copy-email', label: `Copy Email (${SITE.email})`, group: 'Copy', type: 'copy', value: SITE.email },
+  { id: 'copy-snap', label: `Copy Snapchat (${SITE.socials.snapchatId})`, group: 'Copy', type: 'copy', value: SITE.socials.snapchatId },
+  { id: 'copy-domain', label: `Copy Domain (${SITE.domain})`, group: 'Copy', type: 'copy', value: SITE.domain },
+];
+---
+
+<command-palette>
+  <dialog class="mk-dialog cmd-dialog" data-cmd-dialog aria-label="Command palette">
+    <div class="cmd-search">
+      <span class="cmd-prompt">&gt;_</span>
+      <input type="search" data-cmd-input placeholder="Type a command, theme, rhythm, or jump..." autocomplete="off" />
+      <kbd>ESC</kbd>
+    </div>
+    <ul class="cmd-list" data-cmd-list role="listbox">
+      {actions.map((a, i) => (
+        <li>
+          <button
+            type="button"
+            class={`cmd-item ${i === 0 ? 'is-selected' : ''}`}
+            data-type={a.type}
+            data-value={a.value}
+          >
+            <span>{a.label}</span>
+            <small>{a.group}</small>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </dialog>
+</command-palette>
+
+<style>
+  .cmd-dialog {
+    max-width: 560px;
+    overflow: hidden;
+  }
+  .cmd-search {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1.05rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-prompt {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cmd-search input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    outline: none;
+  }
+  .cmd-search kbd {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    padding: 0.16rem 0.42rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .cmd-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.45rem;
+    max-height: 360px;
+    overflow-y: auto;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .cmd-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    padding: 0.62rem 0.78rem;
+    border-radius: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    font-size: 0.86rem;
+  }
+  .cmd-item small {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .cmd-item:hover,
+  .cmd-item.is-selected {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .cmd-item:hover small,
+  .cmd-item.is-selected small {
+    color: var(--accent-ink);
+    opacity: 0.78;
+  }
+</style>
+
+<script>
+  class CommandPalette extends HTMLElement {
+    private onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        this.open();
+      }
+    };
+    private onOpen = () => this.open();
+
+    connectedCallback() {
+      const dialog = this.querySelector<HTMLDialogElement>('[data-cmd-dialog]');
+      const input = this.querySelector<HTMLInputElement>('[data-cmd-input]');
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('.cmd-item'));
+
+      const visibleButtons = () => buttons.filter((b) => !b.parentElement?.hidden);
+
+      const moveSelection = (delta: number) => {
+        const list = visibleButtons();
+        if (!list.length) return;
+        const cur = Math.max(0, list.findIndex((b) => b.classList.contains('is-selected')));
+        const next = (cur + delta + list.length) % list.length;
+        buttons.forEach((b) => b.classList.remove('is-selected'));
+        list[next].classList.add('is-selected');
+        list[next].scrollIntoView({ block: 'nearest' });
+      };
+
+      const run = (btn: HTMLButtonElement) => {
+        const type = btn.dataset.type;
+        const value = btn.dataset.value || '';
+        dialog?.close();
+        if (type === 'href') window.location.href = value;
+        else if (type === 'theme') document.dispatchEvent(new CustomEvent('mk:set-theme', { detail: value }));
+        else if (type === 'xray') document.dispatchEvent(new CustomEvent('mk:toggle-xray'));
+        else if (type === 'ecg') document.dispatchEvent(new CustomEvent('mk:ecg-preset', { detail: value }));
+        else if (type === 'copy') document.dispatchEvent(new CustomEvent('mk:copy', { detail: value }));
+      };
+
+      input?.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        buttons.forEach((btn) => {
+          const hit = (btn.textContent || '').toLowerCase().includes(q);
+          if (btn.parentElement) btn.parentElement.hidden = !hit;
+          btn.classList.remove('is-selected');
+        });
+        visibleButtons()[0]?.classList.add('is-selected');
+      });
+
+      input?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          moveSelection(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          moveSelection(-1);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const sel = visibleButtons().find((b) => b.classList.contains('is-selected')) ?? visibleButtons()[0];
+          if (sel) run(sel);
+        }
+      });
+
+      buttons.forEach((btn) => btn.addEventListener('click', () => run(btn)));
+      dialog?.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      document.addEventListener('keydown', this.onKey);
+      document.addEventListener('mk:open-cmd', this.onOpen);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('keydown', this.onKey);
+      document.removeEventListener('mk:open-cmd', this.onOpen);
+    }
+
+    private open() {
+      const dialog = this.querySelector<HTMLDialogElement>('[data-cmd-dialog]');
+      const input = this.querySelector<HTMLInputElement>('[data-cmd-input]');
+      if (!dialog) return;
+      if (dialog.open) {
+        dialog.close();
+        return;
+      }
+      if (input) {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+      }
+      dialog.showModal();
+      input?.focus();
+    }
+  }
+
+  if (!customElements.get('command-palette')) {
+    customElements.define('command-palette', CommandPalette);
+  }
+</script>
