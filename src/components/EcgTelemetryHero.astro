@@ -1,0 +1,313 @@
+---
+import { SITE, ECG_PRESETS } from '../data/site';
+import PortraitTiltCard from './PortraitTiltCard.astro';
+---
+
+<ecg-telemetry-hero>
+  <section class="section hero" data-astro-island="EcgTelemetryHero.astro">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Lead II · {SITE.hospital}, {SITE.city}</span>
+
+        <h1>
+          Stethoscope on rounds.<br />
+          <em>Astro</em> on the edge.
+        </h1>
+
+        <p class="hero-lead">
+          I&apos;m <strong>{SITE.name}</strong>, an {SITE.role} building zero-dependency clinical calculators,
+          clean medical interfaces, and fast static sites on Cloudflare Pages at <code>{SITE.domain}</code>.
+        </p>
+
+        <div class="cta-row">
+          <a href="#lab" class="btn btn-primary">Launch Clinical Lab</a>
+          <a href="#rx-contact" class="btn">Write Digital ℞</a>
+          <button type="button" class="btn" data-copy-email={SITE.email}>Copy Email</button>
+        </div>
+
+        <div class="monitor panel">
+          <div class="monitor-head">
+            <span class="monitor-status" data-status>{ECG_PRESETS[0].status}</span>
+            <span class="bpm-readout"><strong data-bpm>{ECG_PRESETS[0].bpm}</strong> <small>BPM</small></span>
+          </div>
+          <canvas data-ecg-canvas aria-label="Interactive ECG waveform simulation"></canvas>
+          <div class="preset-row" role="group" aria-label="ECG rhythm presets">
+            {ECG_PRESETS.map((preset, i) => (
+              <button
+                type="button"
+                class={`pill ${i === 0 ? 'is-active' : ''}`}
+                data-preset={preset.id}
+                data-bpm-val={preset.bpm}
+                data-status-val={preset.status}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <PortraitTiltCard />
+      </div>
+    </div>
+  </section>
+</ecg-telemetry-hero>
+
+<style>
+  .hero {
+    padding-top: clamp(2rem, 4.5vw, 3.6rem);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(270px, 0.72fr);
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    align-items: center;
+  }
+  .hero-copy {
+    display: grid;
+    gap: 1.2rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.45rem, 5.4vw, 4.4rem);
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+  }
+  h1 em {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-lead {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--muted);
+    font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+  }
+  .hero-lead code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    color: var(--accent);
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .monitor {
+    padding: 0.95rem 1rem 1rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .monitor-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+  }
+  .monitor-status {
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+  }
+  .bpm-readout {
+    color: var(--ecg);
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .bpm-readout small {
+    font-size: 0.66rem;
+    opacity: 0.8;
+  }
+  canvas[data-ecg-canvas] {
+    width: 100%;
+    height: 112px;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  @media (max-width: 880px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-media {
+      max-width: 360px;
+      width: 100%;
+      margin-inline: auto;
+    }
+  }
+</style>
+
+<script>
+  function pqrst(phase: number): number {
+    // Gaussian synthesis of one cardiac cycle (phase in [0, 1))
+    const p = 0.13 * Math.exp(-Math.pow((phase - 0.16) / 0.032, 2));
+    const q = -0.14 * Math.exp(-Math.pow((phase - 0.285) / 0.012, 2));
+    const r = 1.0 * Math.exp(-Math.pow((phase - 0.31) / 0.014, 2));
+    const s = -0.28 * Math.exp(-Math.pow((phase - 0.34) / 0.015, 2));
+    const t = 0.28 * Math.exp(-Math.pow((phase - 0.54) / 0.055, 2));
+    return p + q + r + s + t;
+  }
+
+  class EcgTelemetryHero extends HTMLElement {
+    private raf = 0;
+    private bpm = 72;
+    private x = 0;
+    private cyclePhase = 0;
+    private lastY: number | null = null;
+    private lastTs = 0;
+    private resizeObs?: ResizeObserver;
+    private onExternalPreset = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const target = this.querySelector<HTMLButtonElement>(`[data-preset="${id}"]`);
+      target?.click();
+    };
+
+    connectedCallback() {
+      const canvas = this.querySelector<HTMLCanvasElement>('[data-ecg-canvas]');
+      const statusEl = this.querySelector('[data-status]');
+      const bpmEl = this.querySelector('[data-bpm]');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const sizeCanvas = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 500;
+        const h = canvas.clientHeight || 112;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.drawGrid(ctx, w, h);
+        this.x = 0;
+        this.lastY = null;
+      };
+
+      sizeCanvas();
+      this.resizeObs = new ResizeObserver(sizeCanvas);
+      this.resizeObs.observe(canvas);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.bpm = Number(btn.dataset.bpmVal ?? 72);
+          if (bpmEl) bpmEl.textContent = String(this.bpm);
+          if (statusEl) statusEl.textContent = btn.dataset.statusVal ?? '';
+          this.querySelectorAll('[data-preset]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-copy-email]')?.addEventListener('click', (e) => {
+        const email = (e.currentTarget as HTMLButtonElement).dataset.copyEmail;
+        if (email) document.dispatchEvent(new CustomEvent('mk:copy', { detail: email }));
+      });
+
+      document.addEventListener('mk:ecg-preset', this.onExternalPreset);
+
+      const render = (ts: number) => {
+        if (!this.lastTs) this.lastTs = ts;
+        const dt = Math.min((ts - this.lastTs) / 1000, 0.05);
+        this.lastTs = ts;
+
+        const w = canvas.clientWidth || 500;
+        const h = canvas.clientHeight || 112;
+        const styles = getComputedStyle(document.documentElement);
+        const bg = styles.getPropertyValue('--bg').trim() || '#060a0f';
+        const trace = styles.getPropertyValue('--ecg').trim() || '#34d399';
+        const grid = styles.getPropertyValue('--ecg-grid').trim() || 'rgba(45,212,191,0.08)';
+
+        const sweepSpeed = 128; // px/sec
+        const nextX = this.x + dt * sweepSpeed;
+
+        // Erase moving bar ahead of phosphor pen
+        const clearW = 24;
+        ctx.fillStyle = bg;
+        ctx.fillRect(nextX % w, 0, clearW, h);
+        this.drawGridStrip(ctx, nextX % w, clearW, h, grid);
+
+        const base = h * 0.68;
+        const amp = h * 0.5;
+        const y =
+          this.bpm > 0
+            ? (() => {
+                this.cyclePhase = (this.cyclePhase + (dt * this.bpm) / 60) % 1;
+                return base - pqrst(this.cyclePhase) * amp;
+              })()
+            : base;
+
+        const drawX = nextX % w;
+        if (drawX < this.x) {
+          this.lastY = null;
+        }
+
+        ctx.strokeStyle = trace;
+        ctx.lineWidth = 2.1;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (this.lastY !== null) {
+          ctx.moveTo(this.x % w, this.lastY);
+        } else {
+          ctx.moveTo(drawX, y);
+        }
+        ctx.lineTo(drawX, y);
+        ctx.stroke();
+
+        this.x = drawX;
+        this.lastY = y;
+        this.raf = requestAnimationFrame(render);
+      };
+
+      this.raf = requestAnimationFrame(render);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.raf);
+      this.resizeObs?.disconnect();
+      document.removeEventListener('mk:ecg-preset', this.onExternalPreset);
+    }
+
+    private drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number) {
+      const styles = getComputedStyle(document.documentElement);
+      ctx.fillStyle = styles.getPropertyValue('--bg').trim() || '#060a0f';
+      ctx.fillRect(0, 0, w, h);
+      this.drawGridStrip(ctx, 0, w, h, styles.getPropertyValue('--ecg-grid').trim() || 'rgba(45,212,191,0.08)');
+    }
+
+    private drawGridStrip(ctx: CanvasRenderingContext2D, x0: number, width: number, h: number, color: string) {
+      const step = 18;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const startX = Math.floor(x0 / step) * step;
+      for (let gx = startX; gx <= x0 + width; gx += step) {
+        if (gx >= x0 && gx <= x0 + width) {
+          ctx.moveTo(gx + 0.5, 0);
+          ctx.lineTo(gx + 0.5, h);
+        }
+      }
+      for (let gy = 0; gy <= h; gy += step) {
+        ctx.moveTo(x0, gy + 0.5);
+        ctx.lineTo(x0 + width, gy + 0.5);
+      }
+      ctx.stroke();
+    }
+  }
+
+  if (!customElements.get('ecg-telemetry-hero')) {
+    customElements.define('ecg-telemetry-hero', EcgTelemetryHero);
+  }
+</script>
