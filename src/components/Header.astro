@@ -1,0 +1,210 @@
+---
+import { SITE } from '../data/site';
+---
+
+<site-header>
+  <header class="site-header" data-astro-island="Header.astro">
+    <div class="container nav-row">
+      <a href="/" class="brand" aria-label={`${SITE.domain} home`}>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>{SITE.domain}</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#lab">Lab</a>
+        <a href="/#ecosystem">Ecosystem</a>
+        <a href="/#logs">Logs</a>
+        <a href="/#rx-contact">Rx Contact</a>
+      </nav>
+
+      <div class="header-tools">
+        <span class="ist-clock" data-clock title="Greater Noida (IST)">--:--:-- IST</span>
+
+        <div class="theme-group" role="group" aria-label="Theme switcher">
+          <button type="button" class="mini-btn" data-theme-btn="or-dark" title="OR Dark theme">OR</button>
+          <button type="button" class="mini-btn" data-theme-btn="paper" title="Clinical Paper theme">Paper</button>
+          <button type="button" class="mini-btn" data-theme-btn="blueprint" title="Radiograph Blueprint">XRay</button>
+        </div>
+
+        <button type="button" class="mini-btn xray-toggle" data-xray-btn aria-pressed="false" title="Toggle .astro component outlines">
+          .astro
+        </button>
+
+        <button type="button" class="mini-btn cmd-trigger" data-cmd-btn aria-label="Open command palette">
+          ⌘K
+        </button>
+      </div>
+    </div>
+  </header>
+</site-header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .nav-row {
+    min-height: 62px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-block: 0.45rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--ecg);
+    box-shadow: 0 0 12px var(--ecg);
+  }
+  .nav-links {
+    display: flex;
+    gap: 1.1rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .nav-links a:hover {
+    color: var(--text);
+  }
+  .header-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .ist-clock {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding-right: 0.45rem;
+    border-right: 1px solid var(--border);
+  }
+  .theme-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 8px;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .theme-group .mini-btn {
+    border: 0;
+    border-radius: 0;
+  }
+  .mini-btn:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+  .mini-btn.is-active,
+  .xray-toggle[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .cmd-trigger {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  @media (max-width: 820px) {
+    .ist-clock {
+      display: none;
+    }
+    .nav-links {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 0.4rem;
+    }
+  }
+</style>
+
+<script>
+  class SiteHeader extends HTMLElement {
+    private timer: number | undefined;
+    private onTheme = (e: Event) => this.syncTheme((e as CustomEvent<string>).detail);
+    private onXray = (e: Event) => this.syncXray((e as CustomEvent<boolean>).detail);
+
+    connectedCallback() {
+      const clock = this.querySelector('[data-clock]');
+      const fmt = new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+      const tick = () => {
+        if (clock) clock.textContent = `${fmt.format(new Date())} IST`;
+      };
+      tick();
+      this.timer = window.setInterval(tick, 1000);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-theme-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.themeBtn;
+          if (theme) document.dispatchEvent(new CustomEvent('mk:set-theme', { detail: theme }));
+        });
+      });
+
+      this.querySelector('[data-xray-btn]')?.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('mk:toggle-xray'));
+      });
+
+      this.querySelector('[data-cmd-btn]')?.addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('mk:open-cmd'));
+      });
+
+      this.syncTheme(document.documentElement.dataset.theme || 'or-dark');
+      this.syncXray(document.documentElement.dataset.xray === 'on');
+
+      document.addEventListener('mk:theme-changed', this.onTheme);
+      document.addEventListener('mk:xray-changed', this.onXray);
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.timer);
+      document.removeEventListener('mk:theme-changed', this.onTheme);
+      document.removeEventListener('mk:xray-changed', this.onXray);
+    }
+
+    private syncTheme(active: string) {
+      this.querySelectorAll<HTMLButtonElement>('[data-theme-btn]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.themeBtn === active);
+      });
+    }
+
+    private syncXray(isOn: boolean) {
+      this.querySelector('[data-xray-btn]')?.setAttribute('aria-pressed', String(isOn));
+    }
+  }
+
+  if (!customElements.get('site-header')) {
+    customElements.define('site-header', SiteHeader);
+  }
+</script>
