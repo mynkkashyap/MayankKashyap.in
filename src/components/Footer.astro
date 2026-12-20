@@ -1,0 +1,43 @@
+---
+import { SITE } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-astro-island="Footer.astro">
+  <div class="container foot-row">
+    <div>
+      <strong>{SITE.name}</strong> · {SITE.role}, {SITE.hospital}, {SITE.city}
+    </div>
+    <div class="foot-links">
+      <a href={`https://${SITE.otherDomain}`} target="_blank" rel="noopener noreferrer">{SITE.otherDomain}</a>
+      <a href={`https://${SITE.medHub}`} target="_blank" rel="noopener noreferrer">{SITE.medHub}</a>
+      <a href={SITE.socials.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={SITE.socials.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a>
+      <span>© {year} {SITE.domain}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding-block: 1.5rem 2.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+  .foot-links a:hover {
+    color: var(--accent);
+  }
+</style>
