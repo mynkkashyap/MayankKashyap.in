@@ -1,0 +1,256 @@
+---
+import { ECOSYSTEM_NODES } from '../data/site';
+const center = ECOSYSTEM_NODES[0];
+const satellites = ECOSYSTEM_NODES.slice(1);
+---
+
+<ecosystem-constellation>
+  <section class="section" id="ecosystem" data-astro-island="EcosystemConstellation.astro">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Connected Graph · Domains &amp; Channels</span>
+          <h2 class="section-title">Digital <em>Ecosystem</em> Constellation</h2>
+        </div>
+        <p class="section-copy">
+          Click or focus any node to inspect how my internship, domains, code repositories, and social channels connect.
+        </p>
+      </div>
+
+      <div class="constellation-grid">
+        <div class="panel map-wrap">
+          <svg viewBox="0 0 640 390" class="map-svg" role="group" aria-label="Interactive domain and social ecosystem map">
+            <circle cx="320" cy="190" r="110" class="orbit" />
+            <circle cx="320" cy="190" r="185" class="orbit orbit-dim" />
+
+            {satellites.map((node) => (
+              <line
+                x1={center.cx}
+                y1={center.cy}
+                x2={node.cx}
+                y2={node.cy}
+                class="spoke"
+                data-spoke={node.id}
+              />
+            ))}
+
+            {ECOSYSTEM_NODES.map((node, idx) => (
+              <g
+                class={`node ${idx === 0 ? 'is-selected' : ''}`}
+                role="button"
+                tabindex="0"
+                data-node-id={node.id}
+                data-label={node.label}
+                data-category={node.category}
+                data-desc={node.description}
+                data-href={node.href ?? ''}
+                data-copy={node.copyValue ?? ''}
+                data-cta={node.ctaLabel}
+                aria-label={`${node.label}: ${node.category}`}
+              >
+                <circle cx={node.cx} cy={node.cy} r={node.radius + 7} class="node-halo" />
+                <circle cx={node.cx} cy={node.cy} r={node.radius} class="node-core" style={`stroke: ${node.accent}`} />
+                <text x={node.cx} y={node.cy + node.radius + 18} text-anchor="middle" class="node-label">
+                  {node.short}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        <aside class="panel detail-card" aria-live="polite">
+          <span class="eyebrow" data-d-cat>{center.category}</span>
+          <h3 data-d-title>{center.label}</h3>
+          <p data-d-desc>{center.description}</p>
+          <div class="detail-actions">
+            <a class="btn btn-primary" data-d-link href={center.href} target="_blank" rel="noopener noreferrer" hidden={!center.href}>
+              {center.ctaLabel}
+            </a>
+            <button type="button" class="btn" data-d-copy data-copy-text={center.copyValue ?? ''} hidden={!center.copyValue}>
+              {center.copyValue ? `Copy: ${center.copyValue}` : 'Copy'}
+            </button>
+          </div>
+          <div class="node-index">
+            {ECOSYSTEM_NODES.map((n, i) => (
+              <button type="button" class={`pill ${i === 0 ? 'is-active' : ''}`} data-quick={n.id}>
+                {n.short}
+              </button>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</ecosystem-constellation>
+
+<style>
+  .constellation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr);
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+  .map-wrap {
+    padding: 0.75rem;
+    display: grid;
+    place-items: center;
+  }
+  .map-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .orbit {
+    fill: none;
+    stroke: var(--border);
+    stroke-dasharray: 4 6;
+  }
+  .orbit-dim {
+    opacity: 0.5;
+  }
+  .spoke {
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition: stroke 160ms ease, stroke-width 160ms ease;
+  }
+  .spoke.is-lit {
+    stroke: var(--accent);
+    stroke-width: 2.6;
+  }
+  .node {
+    cursor: pointer;
+    outline: none;
+  }
+  .node-halo {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 1.5;
+    transition: fill 160ms ease, stroke 160ms ease;
+  }
+  .node-core {
+    fill: var(--surface-solid);
+    stroke-width: 2.4;
+    transition: transform 160ms ease, fill 160ms ease;
+  }
+  .node:hover .node-halo,
+  .node:focus-visible .node-halo,
+  .node.is-selected .node-halo {
+    fill: color-mix(in srgb, var(--accent) 18%, transparent);
+    stroke: var(--accent);
+  }
+  .node.is-selected .node-core {
+    fill: var(--bg-elevated);
+  }
+  .node-label {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    transition: fill 160ms ease;
+  }
+  .node.is-selected .node-label,
+  .node:hover .node-label {
+    fill: var(--text);
+    font-weight: 700;
+  }
+  .detail-card {
+    padding: 1.35rem;
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+  }
+  .detail-card h3 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: -0.02em;
+    word-break: break-word;
+  }
+  .detail-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .node-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 860px) {
+    .constellation-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  class EcosystemConstellation extends HTMLElement {
+    connectedCallback() {
+      const catEl = this.querySelector('[data-d-cat]');
+      const titleEl = this.querySelector('[data-d-title]');
+      const descEl = this.querySelector('[data-d-desc]');
+      const linkEl = this.querySelector<HTMLAnchorElement>('[data-d-link]');
+      const copyBtn = this.querySelector<HTMLButtonElement>('[data-d-copy]');
+
+      const select = (nodeId: string) => {
+        const g = this.querySelector<SVGGElement>(`[data-node-id="${nodeId}"]`);
+        if (!g) return;
+        this.querySelectorAll('.node').forEach((n) => n.classList.toggle('is-selected', n === g));
+        this.querySelectorAll('.spoke').forEach((s) =>
+          s.classList.toggle('is-lit', (s as SVGElement).dataset.spoke === nodeId)
+        );
+        this.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((b) =>
+          b.classList.toggle('is-active', b.dataset.quick === nodeId)
+        );
+
+        if (catEl) catEl.textContent = g.dataset.category ?? '';
+        if (titleEl) titleEl.textContent = g.dataset.label ?? '';
+        if (descEl) descEl.textContent = g.dataset.desc ?? '';
+
+        const href = g.dataset.href || '';
+        const copyVal = g.dataset.copy || '';
+        if (linkEl) {
+          linkEl.hidden = !href;
+          if (href) {
+            linkEl.href = href;
+            linkEl.textContent = g.dataset.cta || 'Open Link';
+          }
+        }
+        if (copyBtn) {
+          copyBtn.hidden = !copyVal;
+          copyBtn.dataset.copyText = copyVal;
+          if (copyVal) copyBtn.textContent = `Copy: ${copyVal}`;
+        }
+      };
+
+      this.querySelectorAll<SVGGElement>('[data-node-id]').forEach((g) => {
+        const id = g.dataset.nodeId || 'primary';
+        g.addEventListener('click', () => select(id));
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            select(id);
+          }
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((b) => {
+        b.addEventListener('click', () => select(b.dataset.quick || 'primary'));
+      });
+
+      copyBtn?.addEventListener('click', () => {
+        const txt = copyBtn.dataset.copyText;
+        if (txt) document.dispatchEvent(new CustomEvent('mk:copy', { detail: txt }));
+      });
+    }
+  }
+
+  if (!customElements.get('ecosystem-constellation')) {
+    customElements.define('ecosystem-constellation', EcosystemConstellation);
+  }
+</script>
