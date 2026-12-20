@@ -1,13 +1,15 @@
 {
-  "name": "mayank-kashyap-portfolio",
+  "name": "mayankkashyap-in",
   "type": "module",
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.16.6"
+    "astro": "^5.0.0"
   }
 }
