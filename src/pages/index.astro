@@ -1,0 +1,107 @@
+---
+import { SITE, SOCIALS } from '../consts';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{SITE.NAME} — {SITE.TITLE}</title>
+    <meta name="description" content={SITE.DESCRIPTION} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    <main class="mx-auto max-w-3xl px-6 py-16 md:py-24">
+      <!-- Hero -->
+      <section class="flex flex-col items-center gap-8 text-center md:flex-row md:text-left">
+        <img
+          src={SITE.PHOTO}
+          alt={SITE.NAME}
+          class="h-32 w-32 rounded-full object-cover ring-4 ring-neutral-200 dark:ring-neutral-800"
+        />
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight md:text-4xl">
+            {SITE.NAME}
+          </h1>
+          <p class="mt-2 text-lg text-neutral-600 dark:text-neutral-400">
+            {SITE.TITLE}
+          </p>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="mt-16">
+        <h2 class="text-sm font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+          About
+        </h2>
+        <p class="mt-4 text-lg leading-relaxed text-neutral-700 dark:text-neutral-300">
+          I’m an MBBS intern at Sharda Hospital, Greater Noida. I’m passionate
+          about patient care and the intersection of medicine and technology.
+          This site is a small window into my journey.
+        </p>
+      </section>
+
+      <!-- Experience -->
+      <section class="mt-16">
+        <h2 class="text-sm font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+          Experience
+        </h2>
+        <div class="mt-6 space-y-6">
+          <div class="rounded-xl border border-neutral-200 p-6 dark:border-neutral-800">
+            <h3 class="text-lg font-semibold">MBBS Intern</h3>
+            <p class="text-neutral-600 dark:text-neutral-400">
+              Sharda Hospital · Greater Noida
+            </p>
+            <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+              Currently completing my internship, rotating through departments
+              and gaining hands‑on clinical experience.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Socials -->
+      <section class="mt-16">
+        <h2 class="text-sm font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+          Connect
+        </h2>
+        <ul class="mt-6 flex flex-wrap gap-4">
+          {SOCIALS.map((social) => (
+            <li>
+              <a
+                href={social.HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium transition hover:border-neutral-500 dark:border-neutral-700 dark:hover:border-neutral-400"
+              >
+                {social.NAME}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Contact -->
+      <section class="mt-16">
+        <h2 class="text-sm font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+          Contact
+        </h2>
+        <p class="mt-4 text-neutral-700 dark:text-neutral-300">
+          Feel free to reach out at{' '}
+          <a
+            href={`mailto:${SITE.EMAIL}`}
+            class="font-medium underline underline-offset-4"
+          >
+            {SITE.EMAIL}
+          </a>
+          .
+        </p>
+      </section>
+
+      <footer class="mt-24 border-t border-neutral-200 pt-8 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+        © {new Date().getFullYear()} {SITE.NAME}. All rights reserved.
+      </footer>
+    </main>
+  </body>
+</html>
