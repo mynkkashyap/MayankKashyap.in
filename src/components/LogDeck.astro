@@ -1,0 +1,276 @@
+---
+import { getCollection, render } from 'astro:content';
+
+const entries = (await getCollection('logs')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const items = await Promise.all(
+  entries.map(async (entry) => {
+    const { Content } = await render(entry);
+    const yaml = [
+      '---',
+      `title: "${entry.data.title}"`,
+      `track: "${entry.data.track}"`,
+      `tag: "${entry.data.tag}"`,
+      `status: "${entry.data.status}"`,
+      `date: ${entry.data.date.toISOString().slice(0, 10)}`,
+      `stack: [${entry.data.stack.map((s) => `"${s}"`).join(', ')}]`,
+      ...(entry.data.url ? [`url: "${entry.data.url}"`] : []),
+      '---',
+    ].join('\n');
+    return { entry, Content, yaml };
+  })
+);
+---
+
+<log-deck>
+  <section class="section" id="logs" data-astro-island="LogDeck.astro">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Astro Content Collections · src/content/logs</span>
+          <h2 class="section-title">Clinical Focus &amp; <em>Build Log</em></h2>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter log entries">
+          <button type="button" class="pill is-active" data-filter="all">All ({items.length})</button>
+          <button type="button" class="pill" data-filter="clinical">Clinical</button>
+          <button type="button" class="pill" data-filter="build">Astro Builds</button>
+        </div>
+      </div>
+
+      <div class="deck-grid">
+        {items.map(({ entry, Content, yaml }) => (
+          <article class="panel log-card" data-track={entry.data.track}>
+            <div class="card-top">
+              <span class="tag">{entry.data.tag}</span>
+              <span class="status">{entry.data.status}</span>
+            </div>
+            <h3>{entry.data.title}</h3>
+            <p>{entry.data.summary}</p>
+            <div class="chips">
+              {entry.data.stack.map((s) => <span class="chip">{s}</span>)}
+            </div>
+            <div class="card-foot">
+              <time datetime={entry.data.date.toISOString()}>
+                {entry.data.date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+              </time>
+              <button
+                type="button"
+                class="btn"
+                data-inspect={entry.id}
+                data-yaml={yaml}
+                data-title={entry.data.title}
+                data-url={entry.data.url ?? ''}
+              >
+                Inspect .md
+              </button>
+            </div>
+            <template data-tpl={entry.id}>
+              <Content />
+            </template>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <dialog class="mk-dialog log-dialog" data-dialog>
+      <div class="dialog-head">
+        <strong data-d-title>Entry</strong>
+        <button type="button" class="mini-close" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="dialog-body">
+        <pre class="yaml-box"><code data-d-yaml></code></pre>
+        <div class="md-prose" data-d-prose></div>
+        <div class="dialog-foot">
+          <a class="btn btn-primary" data-d-url href="#" target="_blank" rel="noopener noreferrer" hidden>Open Live Link</a>
+          <button type="button" class="btn" data-close>Close</button>
+        </div>
+      </div>
+    </dialog>
+  </section>
+</log-deck>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .deck-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .log-card {
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 150ms ease, border-color 150ms ease;
+  }
+  .log-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+  .tag {
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .status {
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .log-card h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.25;
+  }
+  .log-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+    flex: 1;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    padding: 0.2rem 0.48rem;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .mini-close {
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+  }
+  .dialog-body {
+    padding: 1.2rem 1.25rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .yaml-box {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ecg);
+    overflow-x: auto;
+  }
+  .md-prose {
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  .md-prose :global(ul) {
+    padding-left: 1.2rem;
+    color: var(--muted);
+  }
+  .md-prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: var(--accent);
+  }
+  .dialog-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.55rem;
+  }
+  @media (max-width: 960px) {
+    .deck-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .deck-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  class LogDeck extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector<HTMLDialogElement>('[data-dialog]');
+      const titleEl = this.querySelector('[data-d-title]');
+      const yamlEl = this.querySelector('[data-d-yaml]');
+      const proseEl = this.querySelector('[data-d-prose]');
+      const urlEl = this.querySelector<HTMLAnchorElement>('[data-d-url]');
+
+      this.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = btn.dataset.filter || 'all';
+          this.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          this.querySelectorAll<HTMLElement>('.log-card').forEach((card) => {
+            card.hidden = f !== 'all' && card.dataset.track !== f;
+          });
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-inspect]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.inspect || '';
+          const tpl = this.querySelector<HTMLTemplateElement>(`[data-tpl="${id}"]`);
+          if (titleEl) titleEl.textContent = btn.dataset.title || 'Entry';
+          if (yamlEl) yamlEl.textContent = btn.dataset.yaml || '';
+          if (proseEl && tpl) proseEl.replaceChildren(tpl.content.cloneNode(true));
+          if (urlEl) {
+            const href = btn.dataset.url || '';
+            urlEl.hidden = !href;
+            if (href) urlEl.href = href;
+          }
+          dialog?.showModal();
+        });
+      });
+
+      this.querySelectorAll('[data-close]').forEach((b) =>
+        b.addEventListener('click', () => dialog?.close())
+      );
+      dialog?.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    }
+  }
+
+  if (!customElements.get('log-deck')) {
+    customElements.define('log-deck', LogDeck);
+  }
+</script>
