@@ -1,108 +1,16 @@
 ---
-const name = "Mayank Kashyap";
-const photo = "https://medscience.in/_astro/mayank_ZEBszQ.webp";
-const socials = [
-  { label: "Instagram", handle: "@mayankk0205", href: "https://instagram.com/mayankk0205" },
-  { label: "GitHub", handle: "mynkkashyap", href: "https://github.com/mynkkashyap" },
-  { label: "Snapchat", handle: "drmayankkk", href: "https://www.snapchat.com/add/drmayankkk" },
-];
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EcgTelemetryHero from '../components/EcgTelemetryHero.astro';
+import ClinicalCalcLab from '../components/ClinicalCalcLab.astro';
+import EcosystemConstellation from '../components/EcosystemConstellation.astro';
+import LogDeck from '../components/LogDeck.astro';
+import RxContactSheet from '../components/RxContactSheet.astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f5f1" />
-    <meta name="description" content="The personal portfolio of Mayank Kashyap, MBBS intern at Sharda Hospital, Greater Noida." />
-    <title>Mayank Kashyap — Medical Intern</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <style>
-      :root{font-family:"DM Sans",sans-serif;color:#20231f;background:#f6f5f1;font-synthesis:none;text-rendering:optimizeLegibility}
-      *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}
-      a{color:inherit;text-decoration:none}a:hover{opacity:.68}
-      .shell{width:min(1120px,calc(100% - 48px));margin:auto}
-      nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #deded7}
-      .mark{font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.06em;font-size:20px}
-      .navlinks{display:flex;gap:30px;font-size:13px;color:#666b63}
-      .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:70px;align-items:center;padding:100px 0 110px}
-      .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:#72786d;font-weight:700}
-      h1{font:800 clamp(48px,7vw,82px)/.98 Manrope,sans-serif;letter-spacing:-.075em;margin:24px 0}
-      h1 span{color:#8b9682}
-      .intro{max-width:520px;color:#62675f;font-size:17px;line-height:1.8}
-      .actions{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
-      .button{display:inline-flex;padding:13px 19px;border-radius:4px;background:#252a23;color:white;font-size:13px;font-weight:600}
-      .button.secondary{background:transparent;color:#252a23;border:1px solid #c9ccc3}
-      .portrait-wrap{position:relative;justify-self:end;width:min(100%,370px)}
-      .portrait{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:3px;filter:saturate(.82)}
-      .photo-note{font-size:11px;color:#81867c;margin-top:12px;text-align:right}
-      .section{padding:72px 0;border-top:1px solid #deded7}
-      .section-head{display:grid;grid-template-columns:1fr 2fr;gap:40px;margin-bottom:34px}
-      h2{font:700 27px Manrope,sans-serif;letter-spacing:-.05em;margin:0}
-      .section-copy{color:#62675f;line-height:1.8;max-width:650px;margin:0}
-      .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-      .info{padding:22px;border:1px solid #deded7;min-height:130px}
-      .info small{display:block;color:#81867c;text-transform:uppercase;letter-spacing:.12em;font-size:10px;margin-bottom:18px}
-      .info strong{font:600 16px Manrope,sans-serif}
-      .socials{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-      .social{border-top:1px solid #c9ccc3;padding:18px 0;display:flex;justify-content:space-between;gap:10px}
-      .social b{font-size:14px}.social span{font-size:12px;color:#81867c}
-      footer{padding:28px 0 42px;display:flex;justify-content:space-between;color:#858980;font-size:12px}
-      @media(max-width:700px){.shell{width:min(100% - 36px,560px)}nav{height:70px}.navlinks{gap:15px;font-size:12px}.hero{grid-template-columns:1fr;gap:42px;padding:70px 0}.portrait-wrap{justify-self:start;width:min(78%,340px)}.section-head{grid-template-columns:1fr;gap:15px}.info-grid,.socials{grid-template-columns:1fr}.info{min-height:unset}.social{padding:15px 0}footer{gap:15px;flex-direction:column}}
-      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-    </style>
-  </head>
-  <body>
-    <div class="shell">
-      <nav>
-        <a class="mark" href="#" aria-label="Mayank Kashyap home">MK.</a>
-        <div class="navlinks"><a href="#about">About</a><a href="#connect">Connect</a><a href="mailto:mynkkashyap@gmail.com">Email ↗</a></div>
-      </nav>
 
-      <main>
-        <section class="hero">
-          <div>
-            <div class="eyebrow">Personal portfolio · Greater Noida, India</div>
-            <h1>Mayank<br /><span>Kashyap.</span></h1>
-            <p class="intro">MBBS intern at Sharda Hospital, Greater Noida. Interested in medicine, learning, and building useful things for the web.</p>
-            <div class="actions">
-              <a class="button" href="mailto:mynkkashyap@gmail.com">Get in touch ↗</a>
-              <a class="button secondary" href="#about">A little about me</a>
-            </div>
-          </div>
-          <div class="portrait-wrap">
-            <img class="portrait" src={photo} alt="Portrait of Mayank Kashyap" />
-            <div class="photo-note">Mayank Kashyap</div>
-          </div>
-        </section>
-
-        <section class="section" id="about">
-          <div class="section-head">
-            <h2>About</h2>
-            <p class="section-copy">I’m currently completing my medical internship at Sharda Hospital in Greater Noida. This is my small corner of the internet — a place to share who I am, what I’m working on, and where to find me.</p>
-          </div>
-          <div class="info-grid">
-            <div class="info"><small>Currently</small><strong>MBBS Intern</strong></div>
-            <div class="info"><small>Hospital</small><strong>Sharda Hospital</strong></div>
-            <div class="info"><small>Location</small><strong>Greater Noida, India</strong></div>
-          </div>
-        </section>
-
-        <section class="section" id="connect">
-          <div class="section-head">
-            <h2>Find me<br />online.</h2>
-            <p class="section-copy">For professional enquiries or a conversation, email is the best way to reach me. You can also find me on these platforms.</p>
-          </div>
-          <div class="socials">
-            {socials.map((item) => <a class="social" href={item.href} target="_blank" rel="noopener noreferrer"><b>{item.label}</b><span>{item.handle} ↗</span></a>)}
-          </div>
-          <div class="social" style="margin-top:12px">
-            <b>Email</b><a href="mailto:mynkkashyap@gmail.com"><span>mynkkashyap@gmail.com ↗</span></a>
-          </div>
-        </section>
-      </main>
-      <footer><span>© {new Date().getFullYear()} Mayank Kashyap</span><span>Made with Astro · mayankkashyap.in</span></footer>
-    </div>
-  </body>
-</html>
+<BaseLayout>
+  <EcgTelemetryHero />
+  <ClinicalCalcLab />
+  <EcosystemConstellation />
+  <LogDeck />
+  <RxContactSheet />
+</BaseLayout>
