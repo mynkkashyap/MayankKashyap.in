@@ -1,1 +1,5 @@
 
+User-agent: *
+Allow: /
+
+Sitemap: https://mayankkashyap.in/sitemap-index.xml
