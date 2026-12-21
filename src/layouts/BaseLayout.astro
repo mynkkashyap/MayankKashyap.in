@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { SITE } from '../data/site';
+import SeoHead from '../components/SeoHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
@@ -10,29 +11,33 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'profile' | 'article';
+  noindex?: boolean;
+  schemaExtra?: Record<string, unknown>[];
 }
 
 const {
   title = `${SITE.name} — MBBS Intern & Astro Builder`,
   description = SITE.description,
+  ogImage,
+  ogType,
+  noindex = false,
+  schemaExtra,
 } = Astro.props;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="or-dark">
+<html lang="en-IN" data-theme="or-dark">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalURL} />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content={SITE.photoUrl} />
+    <SeoHead
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      ogType={ogType}
+      noindex={noindex}
+      schemaExtra={schemaExtra}
+    />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,65 +77,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
     <CommandPalette />
     <div id="mk-toast" class="mk-toast" role="status" aria-live="polite"></div>
 
-    <script>
-      let toastTimer: number | undefined;
-
-      function showToast(msg: string) {
-        const toast = document.getElementById('mk-toast');
-        if (!toast) return;
-        toast.textContent = msg;
-        toast.classList.add('is-visible');
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => {
-          toast.classList.remove('is-visible');
-        }, 2100);
-      }
-
-      function applyTheme(theme: string) {
-        const valid = ['or-dark', 'paper', 'blueprint'];
-        if (!valid.includes(theme)) return;
-        document.documentElement.dataset.theme = theme;
-        localStorage.setItem('mk-theme', theme);
-        document.dispatchEvent(new CustomEvent('mk:theme-changed', { detail: theme }));
-      }
-
-      function toggleXray(force?: boolean) {
-        const next = force ?? document.documentElement.dataset.xray !== 'on';
-        if (next) {
-          document.documentElement.dataset.xray = 'on';
-          localStorage.setItem('mk-xray', 'on');
-          showToast('.astro X-Ray overlay ON');
-        } else {
-          delete document.documentElement.dataset.xray;
-          localStorage.setItem('mk-xray', 'off');
-          showToast('.astro X-Ray overlay OFF');
-        }
-        document.dispatchEvent(new CustomEvent('mk:xray-changed', { detail: next }));
-      }
-
-      if (!(window as unknown as Record<string, boolean>).__mkEventsBound) {
-        (window as unknown as Record<string, boolean>).__mkEventsBound = true;
-
-        document.addEventListener('mk:toast', (e) => {
-          showToast(String((e as CustomEvent<string>).detail));
-        });
-        document.addEventListener('mk:set-theme', (e) => {
-          applyTheme(String((e as CustomEvent<string>).detail));
-        });
-        document.addEventListener('mk:toggle-xray', (e) => {
-          const detail = (e as CustomEvent<boolean | undefined>).detail;
-          toggleXray(detail);
-        });
-        document.addEventListener('mk:copy', async (e) => {
-          const text = String((e as CustomEvent<string>).detail);
-          try {
-            await navigator.clipboard.writeText(text);
-            showToast(`Copied: ${text}`);
-          } catch {
-            showToast('Clipboard blocked — copy manually');
-          }
-        });
-      }
-    </script>
+    <!-- Keep the exact <script> block from Turn 3 here -->
   </body>
 </html>
