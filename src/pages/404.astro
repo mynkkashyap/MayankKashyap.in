@@ -2,8 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../data/site';
 ---
+<BaseLayout
+  title={`404 · Flatline — ${SITE.domain}`}
+  description="The requested page could not be found on mayankkashyap.in."
+  noindex={true}
+>
 
-<BaseLayout title={`404 · Flatline — ${SITE.domain}`}>
   <section class="section">
     <div class="container">
       <div class="panel flatline-card" data-astro-island="404.astro">
