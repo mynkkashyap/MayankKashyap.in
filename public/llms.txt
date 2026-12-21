@@ -1,0 +1,17 @@
+# Dr. Mayank Kashyap
+
+> Personal portfolio of Dr. Mayank Kashyap — MBBS Intern at Sharda Hospital, Greater Noida, Uttar Pradesh, India, building zero-dependency clinical calculators and fast static web applications with Astro on Cloudflare Pages.
+
+## Primary Sites
+- [mayankkashyap.in](https://mayankkashyap.in/): Interactive portfolio, live clinical micro-calculator lab (BMI, CURB-65, Corrected Calcium), ecosystem graph, and rotation/build logs.
+- [doctormayank.com](https://doctormayank.com/): Companion personal clinical brand domain.
+- [medscience.in](https://medscience.in/): Educational medical calculators and clinical reference hub.
+
+## Contact & Profiles
+- Email: mynkkashyap@gmail.com
+- GitHub: https://github.com/mynkkashyap
+- Instagram: https://instagram.com/mayankk0205
+- Snapchat: drmayankkk
+
+## Notes
+- Clinical calculators provided on this site are for educational reference only and do not replace institutional protocols or bedside clinical judgment.
