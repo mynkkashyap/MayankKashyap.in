@@ -1,0 +1,195 @@
+---
+import { SITE, PUBLICATIONS } from '../data/site';
+---
+
+<research-section>
+  <section class="section" id="research" data-astro-island="ResearchSection.astro">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Peer-Reviewed Contribution · ResearchGate</span>
+          <h2 class="section-title">Published <em>Research</em></h2>
+        </div>
+        <a
+          class="btn"
+          href={SITE.socials.researchGateUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View ResearchGate Profile ↗
+        </a>
+      </div>
+
+      <div class="pub-list">
+        {PUBLICATIONS.map((pub) => {
+          const plainCitation = `${pub.authors.join(', ')} (${pub.publishedLabel.slice(-4)}). ${pub.title}. ${pub.journal}, ${pub.volume}(${pub.issue}), ${pub.pages}. ${pub.doiUrl}`;
+          return (
+            <article class="panel pub-card">
+              <div class="pub-top">
+                <span class="tag">{pub.journal}</span>
+                <span class="pub-meta-pill">
+                  Vol. {pub.volume} · Issue {pub.issue} · pp. {pub.pages} · {pub.publishedLabel}
+                </span>
+              </div>
+
+              <h3 class="pub-title">
+                <a
+                  href={pub.researchGateProfileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {pub.title}
+                </a>
+              </h3>
+
+              <p class="pub-authors">
+                {pub.authors.map((author, idx) => (
+                  <>
+                    <span class={author === SITE.shortName ? 'author-me' : ''}>{author}</span>
+                    {idx < pub.authors.length - 1 ? ', ' : ''}
+                  </>
+                ))}
+              </p>
+
+              <p class="pub-summary">{pub.summary}</p>
+
+              <div class="pub-tags">
+                {pub.tags.map((t) => <span class="chip">{t}</span>)}
+              </div>
+
+              <div class="pub-actions">
+                <a
+                  class="btn btn-primary"
+                  href={pub.researchGateProfileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ResearchGate Profile
+                </a>
+                <a
+                  class="btn"
+                  href={pub.researchGatePaperUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Paper on ResearchGate
+                </a>
+                <a
+                  class="btn"
+                  href={pub.doiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  DOI: {pub.doi}
+                </a>
+                <button type="button" class="btn" data-copy-citation={plainCitation}>
+                  Copy Citation
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</research-section>
+
+<style>
+  .pub-list {
+    display: grid;
+    gap: 1.15rem;
+  }
+  .pub-card {
+    padding: clamp(1.25rem, 2.8vw, 1.8rem);
+    display: grid;
+    gap: 0.9rem;
+    border-color: var(--border-strong);
+  }
+  .pub-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  .tag {
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  .pub-meta-pill {
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--muted);
+  }
+  .pub-title {
+    margin: 0;
+    font-size: clamp(1.08rem, 2vw, 1.38rem);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  .pub-title a:hover {
+    color: var(--accent);
+  }
+  .pub-authors {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .author-me {
+    color: var(--text);
+    font-weight: 700;
+    border-bottom: 1.5px solid var(--accent);
+    padding-bottom: 1px;
+  }
+  .pub-summary {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+    max-width: 78ch;
+  }
+  .pub-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 0.22rem 0.52rem;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+
+<script>
+  class ResearchSection extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll<HTMLButtonElement>('[data-copy-citation]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = btn.dataset.copyCitation;
+          if (text) document.dispatchEvent(new CustomEvent('mk:copy', { detail: text }));
+        });
+      });
+    }
+  }
+
+  if (!customElements.get('research-section')) {
+    customElements.define('research-section', ResearchSection);
+  }
+</script>
