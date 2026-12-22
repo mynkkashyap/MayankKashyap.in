@@ -2,7 +2,7 @@ export interface EcosystemNode {
   id: string;
   label: string;
   short: string;
-  category: 'Primary' | 'Brand' | 'Clinical' | 'Code' | 'Social';
+  category: 'Primary' | 'Brand' | 'Clinical' | 'Research' | 'Code' | 'Social';
   description: string;
   href?: string;
   copyValue?: string;
@@ -12,7 +12,23 @@ export interface EcosystemNode {
   radius: number;
   accent: string;
 }
-
+export interface Publication {
+  id: string;
+  title: string;
+  authors: string[];
+  journal: string;
+  volume: string;
+  issue: string;
+  pages: string;
+  publishedLabel: string;
+  datePublished: string;
+  doi: string;
+  doiUrl: string;
+  researchGateProfileUrl: string;
+  researchGatePaperUrl: string;
+  summary: string;
+  tags: string[];
+}
 export const SITE = {
   name: 'Dr. Mayank Kashyap',
   shortName: 'Mayank Kashyap',
@@ -33,10 +49,41 @@ export const SITE = {
     instagramHandle: 'mayankk0205',
     instagramUrl: 'https://instagram.com/mayankk0205',
     snapchatId: 'drmayankkk',
+    researchGateUrl:
+      'https://www.researchgate.net/scientific-contributions/Mayank-Kashyap-2313129119',
   },
   description:
     'Portfolio of Dr. Mayank Kashyap — MBBS Intern at Sharda Hospital, Greater Noida building zero-dependency clinical calculators and Astro web systems.',
 } as const;
+export const PUBLICATIONS: Publication[] = [
+  {
+    id: 'cervical-cancer-gbn-2025',
+    title:
+      'AWARENESS OF CERVICAL CANCER AMONG ADULT FEMALES IN THE URBAN RESETTLEMENT AREA OF GAUTAM BUDDH NAGAR DISTRICT: A CROSS-SECTIONAL STUDY',
+    authors: [
+      'Anshu Singh',
+      'Prem Kumar',
+      'Akansha Kalra',
+      'Nikhil Rajput',
+      'Prateek Khare',
+      'Mayank Kashyap',
+    ],
+    journal: 'International Journal of Academic Medicine and Pharmacy',
+    volume: '7',
+    issue: '3',
+    pages: '90–94',
+    publishedLabel: 'May 2025',
+    datePublished: '2025-05',
+    doi: '10.47009/jamp.2025.7.3.18',
+    doiUrl: 'https://doi.org/10.47009/jamp.2025.7.3.18',
+    researchGateProfileUrl: SITE.socials.researchGateUrl,
+    researchGatePaperUrl:
+      'https://www.researchgate.net/publication/391715042_AWARENESS_OF_CERVICAL_CANCER_AMONG_ADULT_FEMALES_IN_THE_URBAN_RESETTLEMENT_AREA_OF_GAUTAM_BUDDH_NAGAR_DISTRICT_A_CROSS-SECTIONAL_STUDY',
+    summary:
+      'Cross-sectional community study examining awareness of cervical cancer, HPV infection, and preventive measures among adult females in an urban resettlement area of Gautam Buddh Nagar district, highlighting the need for targeted educational interventions.',
+    tags: ['Cross-Sectional Study', 'Public Health', 'HPV & Screening', 'Gautam Buddh Nagar'],
+  },
+];
 
 export const ECG_PRESETS = [
   { id: 'sinus', label: 'Sinus 72', bpm: 72, status: 'NORMAL SINUS · WARD ROUNDS' },
