@@ -55,6 +55,8 @@ import { SITE } from '../data/site';
 
           <div class="direct-row">
             <button type="button" class="pill" data-copy-direct={SITE.email}>{SITE.email}</button>
+            <a class="pill" href={SITE.socials.researchGateUrl} target="_blank" rel="noopener noreferrer">ResearchGate</a>
+
             <a class="pill" href={SITE.socials.githubUrl} target="_blank" rel="noopener noreferrer">GH @{SITE.socials.githubHandle}</a>
             <a class="pill" href={SITE.socials.instagramUrl} target="_blank" rel="noopener noreferrer">IG @{SITE.socials.instagramHandle}</a>
             <button type="button" class="pill" data-copy-direct={SITE.socials.snapchatId}>Snap: {SITE.socials.snapchatId}</button>
