@@ -1,5 +1,6 @@
+
 ---
-import { SITE } from '../data/site';
+import { SITE, PUBLICATIONS } from '../data/site';
 
 interface Props {
   title?: string;
@@ -28,8 +29,11 @@ const {
 const siteBase = Astro.site ?? new URL(SITE.url);
 const canonicalURL = new URL(Astro.url.pathname, siteBase).href;
 const resolvedOgImage = new URL(ogImage, siteBase).href;
+
 const personId = `${SITE.url}/#person`;
 const websiteId = `${SITE.url}/#website`;
+
+const isHomepage = Astro.url.pathname === '/';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -64,6 +68,7 @@ const jsonLd = {
       knowsAbout: [
         'Clinical Medicine',
         'Internal Medicine',
+        'Medical Research',
         'Medical Calculators',
         'Astro Web Framework',
         'Web Performance',
@@ -84,7 +89,8 @@ const jsonLd = {
       inLanguage: 'en-IN',
       publisher: { '@id': personId },
     },
-    ...(Astro.url.pathname === '/'
+
+    ...(isHomepage
       ? [
           {
             '@type': 'ProfilePage',
@@ -98,6 +104,43 @@ const jsonLd = {
           },
         ]
       : []),
+
+    ...(isHomepage
+      ? PUBLICATIONS.map((pub) => ({
+          '@type': 'ScholarlyArticle',
+          '@id': `${SITE.url}/#pub-${pub.id}`,
+          headline: pub.title,
+          name: pub.title,
+          datePublished: pub.datePublished,
+          url: pub.researchGatePaperUrl,
+          sameAs: [pub.doiUrl, pub.researchGatePaperUrl],
+          identifier: {
+            '@type': 'PropertyValue',
+            propertyID: 'DOI',
+            value: pub.doi,
+          },
+          isPartOf: {
+            '@type': 'PublicationIssue',
+            issueNumber: pub.issue,
+            isPartOf: {
+              '@type': 'PublicationVolume',
+              volumeNumber: pub.volume,
+              isPartOf: {
+                '@type': 'Periodical',
+                name: pub.journal,
+              },
+            },
+          },
+          pagination: pub.pages,
+          author: pub.authors.map((name) =>
+            name === SITE.shortName
+              ? { '@id': personId }
+              : { '@type': 'Person', name }
+          ),
+          description: pub.summary,
+        }))
+      : []),
+
     ...schemaExtra,
   ],
 };
@@ -107,15 +150,19 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
 <title>{title}</title>
 <meta name="description" content={description} />
+
 <meta
   name="robots"
   content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
 />
+
 <link rel="canonical" href={canonicalURL} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="sitemap" href="/sitemap-index.xml" />
+
 <meta name="theme-color" content="#060a0f" />
 <meta name="author" content={SITE.name} />
 <meta name="geo.region" content="IN-UP" />
@@ -130,15 +177,18 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={resolvedOgImage} />
 <meta property="og:image:alt" content={ogImageAlt} />
+
 {ogType === 'profile' && (
   <>
     <meta property="profile:first_name" content="Mayank" />
     <meta property="profile:last_name" content="Kashyap" />
   </>
 )}
+
 {ogType === 'article' && publishedDate && (
   <meta property="article:published_time" content={publishedDate} />
 )}
+
 {ogType === 'article' && modifiedDate && (
   <meta property="article:modified_time" content={modifiedDate} />
 )}
@@ -151,4 +201,8 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <meta name="twitter:image:alt" content={ogImageAlt} />
 
 <!-- Structured Data -->
-<script type="application/ld+json" is:inline set:html={safeJsonLd} />
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={safeJsonLd}
+/>
