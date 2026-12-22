@@ -1,3 +1,4 @@
+
 {
   "name": "mayankkashyap-in",
   "type": "module",
@@ -11,5 +12,10 @@
   },
   "dependencies": {
     "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@astrojs/sitemap": "^3.2.0",
+    "typescript": "^5.0.0"
   }
 }
