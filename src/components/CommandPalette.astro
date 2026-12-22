@@ -156,6 +156,8 @@ const actions = [
         dialog?.close();
         if (type === 'href') window.location.href = value;
         else if (type === 'theme') document.dispatchEvent(new CustomEvent('mk:set-theme', { detail: value }));
+        else if (type === 'external') window.open(value, '_blank', 'noopener,noreferrer');
+
         else if (type === 'xray') document.dispatchEvent(new CustomEvent('mk:toggle-xray'));
         else if (type === 'ecg') document.dispatchEvent(new CustomEvent('mk:ecg-preset', { detail: value }));
         else if (type === 'copy') document.dispatchEvent(new CustomEvent('mk:copy', { detail: value }));
