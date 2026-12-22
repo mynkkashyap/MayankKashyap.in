@@ -1,0 +1,14 @@
+  {
+    id: 'researchgate',
+    label: 'ResearchGate · Mayank Kashyap',
+    short: 'ResearchGate',
+    category: 'Research',
+    description:
+      'Peer-reviewed contribution on cervical cancer awareness among adult females in Gautam Buddh Nagar district (JAMP, May 2025).',
+    href: 'https://www.researchgate.net/scientific-contributions/Mayank-Kashyap-2313129119',
+    ctaLabel: 'Open ResearchGate',
+    cx: 320,
+    cy: 62,
+    radius: 19,
+    accent: 'var(--accent-alt)',
+  },
