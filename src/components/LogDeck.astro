@@ -34,6 +34,8 @@ const items = await Promise.all(
         </div>
         <div class="filter-bar" role="group" aria-label="Filter log entries">
           <button type="button" class="pill is-active" data-filter="all">All ({items.length})</button>
+          <button type="button" class="pill" data-filter="research">Research</button>
+
           <button type="button" class="pill" data-filter="clinical">Clinical</button>
           <button type="button" class="pill" data-filter="build">Astro Builds</button>
         </div>
