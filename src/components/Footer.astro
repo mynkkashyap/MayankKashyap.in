@@ -9,6 +9,8 @@ const year = new Date().getFullYear();
       <strong>{SITE.name}</strong> · {SITE.role}, {SITE.hospital}, {SITE.city}
     </div>
     <div class="foot-links">
+    <a href={SITE.socials.researchGateUrl} target="_blank" rel="noopener noreferrer">ResearchGate</a>
+
       <a href={`https://${SITE.otherDomain}`} target="_blank" rel="noopener noreferrer">{SITE.otherDomain}</a>
       <a href={`https://${SITE.medHub}`} target="_blank" rel="noopener noreferrer">{SITE.medHub}</a>
       <a href={SITE.socials.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
