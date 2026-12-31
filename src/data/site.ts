@@ -42,7 +42,7 @@ export const SITE = {
   otherDomain: 'doctormayank.com',
   medHub: 'medscience.in',
   email: 'mynkkashyap@gmail.com',
-  photoUrl: 'https://medscience.in/_astro/mayank_ZEBszQ.webp',
+  photoUrl: 'https://health-9y6.pages.dev/mayank.png',
   socials: {
     githubHandle: 'mynkkashyap',
     githubUrl: 'https://github.com/mynkkashyap',
